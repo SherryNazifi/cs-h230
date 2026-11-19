@@ -48,6 +48,24 @@ impl<T> LinkedList<T> {
     pub fn len(&self) -> usize {
         self.count
     }
+
+    // Returns a reference to the element at the given position
+    // Returns None if the position is past the end of the list
+    pub fn get(&self, index: usize) -> Option<&T> {
+        let mut current = &self.first_node;
+        let mut position = 0;
+
+        // Walk down the chain until we reach the wanted position
+        while let Some(node) = current {
+            if position == index {
+                return Some(&node.value);
+            }
+            current = &node.next_node;
+            position += 1;
+        }
+
+        None
+    }
 }
 
 // Frees every node when the list goes out of scope

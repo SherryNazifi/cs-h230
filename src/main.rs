@@ -1,4 +1,5 @@
 mod bit_flags;
+mod concurrent_users;
 mod job_lifetimes;
 mod job_queue;
 
@@ -6,7 +7,9 @@ use job_lifetimes::{
     Job, JobAssignment, Worker, get_worker_job, same_job, show_assignment, show_job, show_worker,
 };
 
+use concurrent_users::{SharedQueue, show_queue, simulate_users};
 use job_queue::LinkedList;
+use std::sync::{Arc, Mutex};
 
 fn process_job_id(job_id: String) {
     println!("Processing job: {}", job_id);
@@ -158,4 +161,20 @@ fn main() {
     println!("List length: {}", job_list.len());
 
     // job_list is dropped here and all of its nodes are freed
+
+    // ----------------------------------------
+    // New assignment: Concurrency
+    // ----------------------------------------
+
+    println!("\n--- Multiple Users ---");
+
+    // The shared resource is the job queue
+    // Arc allows many owners and Mutex allows one writer at a time
+    let shared_queue: SharedQueue = Arc::new(Mutex::new(LinkedList::new()));
+
+    // 4 users submit jobs at the same time, each in its own thread
+    simulate_users(&shared_queue, 4);
+
+    // All threads are finished, so we can print the final state
+    show_queue(&shared_queue);
 }
