@@ -2,6 +2,7 @@ mod bit_flags;
 mod concurrent_users;
 mod job_lifetimes;
 mod job_queue;
+mod network;
 
 use job_lifetimes::{
     Job, JobAssignment, Worker, get_worker_job, same_job, show_assignment, show_job, show_worker,
@@ -20,6 +21,33 @@ fn use_worker_limit(max_workers: i32) {
 }
 
 fn main() {
+    // ----------------------------------------
+    // New assignment: Client-Server
+    // ----------------------------------------
+    //
+    //   cargo run -- server   starts the job server on 127.0.0.1:8080
+    //   cargo run -- client   connects to it and sends some commands
+    //   cargo run             runs the earlier assignment demos
+
+    let mode = std::env::args().nth(1);
+
+    match mode.as_deref() {
+        Some("server") => {
+            let queue: SharedQueue = Arc::new(Mutex::new(LinkedList::new()));
+            if let Err(error) = network::run_server(network::SERVER_ADDRESS, queue) {
+                eprintln!("Server error: {}", error);
+            }
+            return;
+        }
+        Some("client") => {
+            if let Err(error) = network::run_demo_client(network::SERVER_ADDRESS) {
+                eprintln!("Client error: {} (is the server running?)", error);
+            }
+            return;
+        }
+        _ => {}
+    }
+
     // ----------------------------------------
     // Previous assignment: Ownership
     // ----------------------------------------

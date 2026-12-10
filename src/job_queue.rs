@@ -44,6 +44,18 @@ impl<T> LinkedList<T> {
         self.count += 1;
     }
 
+    // Removes the first element and gives ownership of it to the caller
+    // Returns None if the list is empty
+    pub fn pop_front(&mut self) -> Option<T> {
+        // Take the first node out, leaving None in its place
+        self.first_node.take().map(|node| {
+            // The node after it becomes the new first node
+            self.first_node = node.next_node;
+            self.count -= 1;
+            node.value
+        })
+    }
+
     // Returns how many elements are in the list
     pub fn len(&self) -> usize {
         self.count
@@ -99,6 +111,18 @@ mod tests {
         list.add("JOB-002");
         list.add("JOB-003");
         assert_eq!(list.len(), 3);
+    }
+
+    // pop_front should return elements in the order they were added
+    #[test]
+    fn pop_front_is_first_in_first_out() {
+        let mut list = LinkedList::new();
+        list.add(1);
+        list.add(2);
+        assert_eq!(list.pop_front(), Some(1));
+        assert_eq!(list.pop_front(), Some(2));
+        assert_eq!(list.pop_front(), None);
+        assert_eq!(list.len(), 0);
     }
 
     // Counts how many times a value is dropped
